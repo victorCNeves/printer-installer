@@ -112,10 +112,12 @@ validar_ambiente_manual() {
     echo "Distribuição não suportada para instalação automática."
     validar_prerequisitos_smb || return 1
 
-    PPD_ARQUIVO=$(localizar_ppd)
-    if [[ -z "$PPD_ARQUIVO" || ! -f "$PPD_ARQUIVO" ]]; then
-        echo "ERRO: driver Brother DCP-L5512DN não encontrado."
-        return 1
+    if [[ "$DRIVER_GENERICO" == false ]]; then
+        PPD_ARQUIVO=$(localizar_ppd)
+        if [[ -z "$PPD_ARQUIVO" || ! -f "$PPD_ARQUIVO" ]]; then
+            echo "ERRO: driver Brother DCP-L5512DN não encontrado."
+            return 1
+        fi
     fi
 }
 
@@ -125,9 +127,11 @@ instalar_dependencias_deb() {
     local atualizar_listas=false
     local pacote
 
-    if ! dpkg --print-foreign-architectures | grep -qx i386; then
-        dpkg --add-architecture i386
-        atualizar_listas=true
+    if [[ "$DRIVER_GENERICO" == false ]]; then
+        if ! dpkg --print-foreign-architectures | grep -qx i386; then
+            dpkg --add-architecture i386
+            atualizar_listas=true
+        fi
     fi
 
     for pacote in "${pacotes[@]}"; do
@@ -136,7 +140,7 @@ instalar_dependencias_deb() {
         fi
     done
 
-    if [[ ${#pacotes_faltando[@]} -gt 0 || -z "$PPD_ARQUIVO" || ! -f "$PPD_ARQUIVO" ]]; then
+    if [[ ${#pacotes_faltando[@]} -gt 0 || ( "$DRIVER_GENERICO" == false && ( -z "$PPD_ARQUIVO" || ! -f "$PPD_ARQUIVO" ) ) ]]; then
         atualizar_listas=true
     fi
 
@@ -231,7 +235,9 @@ preparar_sistema_e_driver() {
         exit 1
     fi
 
-    instalar_driver_brother || exit 1
+    if [[ "$DRIVER_GENERICO" == false ]]; then
+        instalar_driver_brother || exit 1
+    fi
 }
 
 solicitar_credenciais() {
