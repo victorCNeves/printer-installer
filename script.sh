@@ -136,7 +136,7 @@ instalar_dependencias_deb() {
     fi
 
     if [[ "$atualizar_listas" == true ]]; then
-        apt-get update || return 1
+        apt-get update
     fi
 
     if [[ ${#pacotes_faltando[@]} -gt 0 ]]; then
