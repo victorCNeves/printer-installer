@@ -29,6 +29,8 @@ Uso: sudo bash $0 [opções]
 
 Opções:
   -h    Exibe esta ajuda e sai
+  -a    Apenas adiciona a impressora
+  -g    Adiciona a impressora com driver genérico
 EOF
 }
 
