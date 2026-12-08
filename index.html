@@ -83,10 +83,8 @@ detectar_ambiente() {
     fi
 }
 
-validar_ambiente_manual() {
+validar_prerequisitos_smb() {
     local backend_smb
-
-    echo "Distribuição não suportada para instalação automática."
 
     if ! command -v lpadmin >/dev/null 2>&1; then
         echo "ERRO: CUPS não está instalado."
@@ -108,6 +106,11 @@ validar_ambiente_manual() {
         echo "ERRO: backend SMB do CUPS não encontrado."
         return 1
     fi
+}
+
+validar_ambiente_manual() {
+    echo "Distribuição não suportada para instalação automática."
+    validar_prerequisitos_smb || return 1
 
     PPD_ARQUIVO=$(localizar_ppd)
     if [[ -z "$PPD_ARQUIVO" || ! -f "$PPD_ARQUIVO" ]]; then
@@ -373,7 +376,7 @@ main() {
     if [[ "$APENAS_ADICIONAR" == false ]]; then
         preparar_sistema_e_driver
     else
-        systemctl enable --now cups || exit 1
+        validar_prerequisitos_smb || exit 1
     fi
 
     if [[ "$DRIVER_GENERICO" == true ]]; then
